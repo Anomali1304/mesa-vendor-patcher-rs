@@ -583,6 +583,7 @@ class MainActivity : ComponentActivity() {
                             override fun onProgress(message: String) {
                                 val cleanMessage = message.trim()
                                 progressPercent = when {
+                                    cleanMessage.contains("Expanding and validating Android sparse image") -> 24
                                     cleanMessage.contains("Validating source EROFS") || cleanMessage.contains("Validating source EXT4") -> 28
                                     cleanMessage.contains("Reading filesystem tree") -> 38
                                     cleanMessage.contains("Overlaying verified Mesa") -> 50
