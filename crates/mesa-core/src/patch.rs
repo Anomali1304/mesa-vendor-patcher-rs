@@ -104,7 +104,7 @@ pub fn patch_vendor_image_with_target_options(
     }
 
     let input_kind = crate::inspect_image(input)?;
-    if input_kind.is_sparse {
+    if input_kind.kind == crate::ImageKind::AndroidSparse {
         validate_output_destination(input, output)?;
         progress("  Expanding and validating Android sparse image");
         let sparse_dir = TempDir::new()?;
