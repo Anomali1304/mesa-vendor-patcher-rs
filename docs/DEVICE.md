@@ -49,7 +49,7 @@ Before enabling image modification, resolve:
 
 Verify from the exact target firmware or an authoritative matching vendor tree:
 
-- Confirm the vendor partition is EROFS and the source image is raw. Android sparse containers and non-EROFS filesystems are not accepted by this patcher.
+- Confirm the target vendor filesystem and source image format from the exact firmware. The generic engine recognizes raw EROFS and raw EXT4; Android sparse containers are not accepted. The current POCO M5 profile baseline lists EROFS only, so EXT4 conversion support must not be interpreted as profile approval.
 - Existing 32-bit and 64-bit EGL, GLES, Vulkan HAL, and gralloc-related files.
 - Android graphics loader configuration and vendor linker namespaces.
 - Mesa shared-library dependencies and ELF class/machine for both ABIs.
@@ -61,4 +61,4 @@ No loader properties or SELinux labels are assumed here. In particular, do not c
 
 ## Activation status
 
-The Rust patch engine and Android Build/Downloads flow are implemented and pass synthetic fixture tests. The actual POCO M5 profile remains draft, and the UI Build button is disabled. The app requires a verified firmware identity, loader behavior, filesystem metadata, ownership/modes, and SELinux labels before it will permit an image modification. Synthetic fixture success does not establish compatibility with any real POCO M5 ROM.
+The Rust patch engine and Android Build/Downloads flow are implemented and pass synthetic fixture tests. The actual POCO M5 profile remains draft. The current development patch path permits candidate-image generation while final profile approval is bypassed; candidate output is not firmware-certified and must not be treated as safe to flash. Firmware identity, loader behavior, filesystem metadata, ownership/modes, SELinux labels, and device boot/rollback still require verification. Synthetic fixture success does not establish compatibility with any real POCO M5 ROM.
