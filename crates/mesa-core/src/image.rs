@@ -99,14 +99,19 @@ impl Crc32 {
     fn value(&self) -> u32 { self.0 }
 }
 
-fn write_zeros(output: &mut File, mut bytes: u64, crc: &mut Crc32) -> Result<(), MesaError> {
+fn write_zeros(output: &mut File, bytes: u64, crc: &mut Crc32) -> Result<(), MesaError> {
+    // The output is pre-sized, so seeking over a DONT_CARE range leaves a
+    // zero-filled sparse-file hole instead of physically writing every zero.
     let zeros = [0u8; IO_BUFFER];
-    while bytes > 0 {
-        let count = bytes.min(zeros.len() as u64) as usize;
-        output.write_all(&zeros[..count])?;
+    let mut remaining = bytes;
+    while remaining > 0 {
+        let count = remaining.min(zeros.len() as u64) as usize;
         crc.update(&zeros[..count]);
-        bytes -= count as u64;
+        remaining -= count as u64;
     }
+    let offset = i64::try_from(bytes)
+        .map_err(|_| MesaError::Invalid("Android sparse zero range is too large.".into()))?;
+    output.seek(SeekFrom::Current(offset))?;
     Ok(())
 }
 
