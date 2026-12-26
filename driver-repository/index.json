@@ -10,7 +10,6 @@
     {
       "id": "mesa-rock-stone",
       "name": "Mesa Panfrost + PanVK",
-      "version": "0.1.28",
       "description": "Mesa 27.0.0-devel graphics drivers for MediaTek MT6789 with Mali-G57 MC2.",
       "changelog": "ARM32 and ARM64 Panfrost (OpenGL ES) and PanVK (Vulkan) libraries.",
       "abi": [
