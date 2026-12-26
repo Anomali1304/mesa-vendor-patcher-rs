@@ -63,7 +63,7 @@ fn sparse_header(file: &mut File) -> Result<SparseHeader, MesaError> {
     let total_blocks = read_u32(&base, 16);
     let total_chunks = read_u32(&base, 20);
     let image_checksum = read_u32(&base, 24);
-    if major != 1 || file_header_size < 28 || chunk_header_size < 12 {
+    if major != 1 || file_header_size < 28 || file_header_size > 4096 || chunk_header_size < 12 || chunk_header_size > 4096 {
         return Err(MesaError::Invalid("Unsupported Android sparse header version or header size.".into()));
     }
     if block_size < 512 || block_size > 1024 * 1024 || !block_size.is_power_of_two() {
@@ -213,9 +213,10 @@ pub fn inspect_image(path: impl AsRef<Path>) -> Result<ImageReport, MesaError> {
     let mut magic = [0u8; 4];
     file.read_exact(&mut magic)?;
     if u32::from_le_bytes(magic) == SPARSE_MAGIC {
-        let temporary = tempfile::NamedTempFile::new()?;
-        expand_sparse_image(path, temporary.path())?;
-        let kind = inspect_raw(temporary.path())?;
+        let temporary = tempfile::TempDir::new()?;
+        let expanded = temporary.path().join("expanded.img");
+        expand_sparse_image(path, &expanded)?;
+        let kind = inspect_raw(&expanded)?;
         return Ok(ImageReport { kind, size_bytes: size, is_sparse: true });
     }
     let kind = inspect_raw(path)?;
