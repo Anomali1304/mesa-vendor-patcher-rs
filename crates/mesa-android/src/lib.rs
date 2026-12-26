@@ -149,6 +149,10 @@ fn inspect_image_at(path: &str) -> Result<String, String> {
             "EXT4 signature recognized · {:.2} MiB · full filesystem validation is not enabled yet.",
             size_mib
         )),
+        mesa_core::ImageKind::AndroidSparse => Ok(format!(
+            "Android sparse image recognized · {:.2} MiB.",
+            size_mib
+        )),
     }
 }
 
