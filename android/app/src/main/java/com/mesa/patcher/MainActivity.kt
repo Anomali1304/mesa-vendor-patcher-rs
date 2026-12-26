@@ -235,7 +235,45 @@ class MainActivity : ComponentActivity() {
                             ))
                         }
                     }
-                    runOnUiThread { repositoryPackages = parsed; repositoryVersion = root.optString("catalog_version", "—"); repositoryUpdatedAt = root.optString("updated_at", "—") }
+                    // Resolve the package version and download metadata from the actual latest stable driver release.
+                    // The catalog remains the source for descriptive metadata; release data is authoritative for the artifact.
+                    val releaseConnection = java.net.URL("https://api.github.com/repos/Anomali1304/mesa-poco-m5/releases/latest").openConnection() as java.net.HttpURLConnection
+                    releaseConnection.connectTimeout = 12000
+                    releaseConnection.readTimeout = 12000
+                    releaseConnection.setRequestProperty("Accept", "application/vnd.github+json")
+                    releaseConnection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                    val releaseRoot = try {
+                        if (releaseConnection.responseCode !in 200..299) throw IllegalStateException("Driver release lookup returned HTTP ${releaseConnection.responseCode}.")
+                        org.json.JSONObject(releaseConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    } finally { releaseConnection.disconnect() }
+                    if (releaseRoot.optBoolean("draft", true) || releaseRoot.optBoolean("prerelease", true)) {
+                        throw IllegalStateException("The latest driver release is not a stable published release.")
+                    }
+                    val releaseTag = releaseRoot.optString("tag_name")
+                    val releaseVersion = Regex("(?:^|[-_])v?(\\d+\\.\\d+\\.\\d+)$").find(releaseTag)?.groupValues?.get(1)
+                        ?: throw IllegalStateException("Could not determine the driver version from release tag: $releaseTag")
+                    val assets = releaseRoot.optJSONArray("assets") ?: org.json.JSONArray()
+                    val expectedAssetName = parsed.firstOrNull()?.downloadUrl?.let { runCatching { java.net.URI(it).path.substringAfterLast('/') }.getOrNull() }
+                    val releaseAsset = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
+                        .firstOrNull { asset ->
+                            val assetName = asset.optString("name")
+                            assetName.endsWith(".zip", ignoreCase = true) &&
+                                (expectedAssetName.isNullOrBlank() || assetName == expectedAssetName)
+                        } ?: throw IllegalStateException("The latest driver release does not contain the expected universal ZIP asset.")
+                    val releaseDigest = releaseAsset.optString("digest").removePrefix("sha256:")
+                    if (releaseDigest.isBlank()) throw IllegalStateException("The latest driver release does not provide a SHA-256 digest.")
+                    val releaseDownloadUrl = releaseAsset.optString("browser_download_url")
+                    if (releaseDownloadUrl.isBlank()) throw IllegalStateException("The latest driver release asset has no download URL.")
+                    val releaseSize = releaseAsset.optLong("size", 0L)
+                    val synchronizedPackages = parsed.map { item ->
+                        item.copy(
+                            version = releaseVersion,
+                            fileSizeBytes = releaseSize,
+                            sha256 = releaseDigest,
+                            downloadUrl = releaseDownloadUrl
+                        )
+                    }
+                    runOnUiThread { repositoryPackages = synchronizedPackages; repositoryVersion = root.optString("catalog_version", "—"); repositoryUpdatedAt = root.optString("updated_at", "—") }
                 } finally { connection.disconnect() }
             } catch (error: Exception) { runOnUiThread { repositoryError = error.message ?: "Could not load the driver catalog." } }
             finally { runOnUiThread { repositoryLoading = false } }
