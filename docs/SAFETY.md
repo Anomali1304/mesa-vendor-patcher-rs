@@ -1,6 +1,6 @@
 # Safety gates
 
-The image inspector recognizes raw and Android sparse EROFS/EXT4 images; Android sparse containers containing EROFS or EXT4 are detected, validated, and expanded automatically; F2FS and unknown formats are rejected. EXT4 input is bridged through EROFS, and output may be rebuilt as EROFS or EXT4. The current development patch path bypasses final profile approval to permit candidate-image generation. A draft profile does not certify the resulting image for flashing or device use.
+The image inspector recognizes raw EROFS/EXT4 images and Android sparse containers containing either filesystem. Sparse headers, chunk boundaries, output size, chunk CRCs, and optional image checksum are validated before temporary expansion; F2FS and unknown formats are rejected. EXT4 input is bridged through EROFS, and output may be rebuilt as EROFS or EXT4. The current development patch path bypasses final profile approval to permit candidate-image generation. A draft profile does not certify the resulting image for flashing or device use.
 
 ## Required profile evidence
 
@@ -15,7 +15,7 @@ The image inspector recognizes raw and Android sparse EROFS/EXT4 images; Android
 
 ## Runtime guarantees
 
-- Raw EROFS and raw EXT4 inputs are recognized; EXT4 input is converted through a temporary EROFS image.
+- Raw and Android sparse EROFS/EXT4 inputs are recognized; sparse input is expanded into a temporary raw image, and EXT4 input is converted through a temporary EROFS image.
 - Output can be EROFS or a newly formatted EXT4 image; Android sparse EROFS/EXT4 containers are automatically expanded; unknown formats are rejected.
 - The source image is never opened for writing.
 - Output is staged separately and reopened before export.
