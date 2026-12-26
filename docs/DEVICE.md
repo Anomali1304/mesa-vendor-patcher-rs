@@ -49,7 +49,7 @@ Before enabling image modification, resolve:
 
 Verify from the exact target firmware or an authoritative matching vendor tree:
 
-- Confirm the target vendor filesystem and source image format from the exact firmware. The generic engine recognizes raw EROFS and raw EXT4; Android sparse containers are not accepted. The current POCO M5 profile baseline lists EROFS only, so EXT4 conversion support must not be interpreted as profile approval.
+- Confirm the target vendor filesystem and source image format from the exact firmware. The generic engine recognizes raw and Android sparse EROFS/EXT4; Android sparse containers are not accepted. The current POCO M5 profile baseline lists EROFS only, so EXT4 conversion support must not be interpreted as profile approval.
 - Existing 32-bit and 64-bit EGL, GLES, Vulkan HAL, and gralloc-related files.
 - Android graphics loader configuration and vendor linker namespaces.
 - Mesa shared-library dependencies and ELF class/machine for both ABIs.
