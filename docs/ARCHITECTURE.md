@@ -8,7 +8,7 @@ Mesa is distributed separately as `mesa-drivers-<Mesa-version>-android-universal
 
 ## Image compatibility
 
-The engine recognizes raw EROFS and raw EXT4 images; Android sparse containers and unknown formats are rejected. EXT4 input is converted into a temporary EROFS bridge for the common patch pipeline. Output can be rebuilt as EROFS or converted to a newly formatted EXT4 image. The selected source image is never modified. This generic format support does not establish that either filesystem is valid for a particular device firmware; the device profile and firmware evidence remain separate.
+The engine recognizes raw and Android sparse EROFS/EXT4 images; Android sparse EROFS/EXT4 containers are automatically expanded; unknown formats are rejected. EXT4 input is converted into a temporary EROFS bridge for the common patch pipeline. Output can be rebuilt as EROFS or converted to a newly formatted EXT4 image. The selected source image is never modified. This generic format support does not establish that either filesystem is valid for a particular device firmware; the device profile and firmware evidence remain separate.
 
 ## Development without a target vendor image
 
