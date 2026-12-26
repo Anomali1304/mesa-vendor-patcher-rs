@@ -16,7 +16,7 @@ The image inspector recognizes raw EROFS/EXT4 images and Android sparse containe
 ## Runtime guarantees
 
 - Raw and Android sparse EROFS/EXT4 inputs are recognized; sparse input is expanded into a temporary raw image, and EXT4 input is converted through a temporary EROFS image.
-- Output can be EROFS or a newly formatted EXT4 image; Android sparse EROFS/EXT4 containers are automatically expanded; unknown formats are rejected.
+- Output is raw EROFS or newly formatted raw EXT4. Android sparse support applies to input only; sparse output generation is not implemented.
 - The source image is never opened for writing.
 - Output is staged separately and reopened before export.
 - Payload hashes and ELF metadata are checked before overlay.
