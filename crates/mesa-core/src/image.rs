@@ -288,7 +288,8 @@ mod tests {
         let report = inspect_image(sparse.path()).unwrap();
         assert_eq!(report.kind, ImageKind::RawErofs);
         assert!(report.is_sparse);
-        let output = tempfile::tempdir().unwrap().path().join("expanded.img");
+        let directory = tempfile::tempdir().unwrap();
+        let output = directory.path().join("expanded.img");
         expand_sparse_image(sparse.path(), &output).unwrap();
         assert_eq!(std::fs::read(output).unwrap(), raw);
     }
@@ -307,7 +308,8 @@ mod tests {
     fn rejects_truncated_and_unknown_sparse_chunks() {
         let raw = vec![0u8; 4096];
         let sparse = sparse_fixture(&raw);
-        let output = tempfile::tempdir().unwrap().path().join("bad.img");
+        let directory = tempfile::tempdir().unwrap();
+        let output = directory.path().join("bad.img");
         let mut file = OpenOptions::new().write(true).open(sparse.path()).unwrap();
         file.seek(SeekFrom::Start(28)).unwrap();
         file.write_all(&0xffffu16.to_le_bytes()).unwrap();
