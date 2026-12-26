@@ -112,9 +112,8 @@ A passing CI run verifies only the steps configured in that workflow. It does no
 
 Mesa Vendor Patcher is an Android vendor-image patching application. It is not a driver source fork, ROM, kernel, firmware distribution, root solution, or one-click flasher. It does not promise compatibility with arbitrary devices merely because they use a Mali GPU.
 
-Third-party code and dependencies retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
+Third-party code and dependencies retain their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Online Driver Repository
 
-The Android app reads the official Panfrost + PanVK package catalog from [`driver-repository/index.json`](driver-repository/index.json). The manifest format and publication requirements are documented in [`docs/driver-repository.md`](docs/driver-repository.md). The catalog currently contains no published packages; local ZIP import remains available until a real, verified driver ZIP is published.
+The Android app reads the Panfrost + PanVK package catalog from [`driver-repository/index.json`](driver-repository/index.json). The manifest format and publication requirements are documented in [`docs/driver-repository.md`](docs/driver-repository.md). The catalog currently lists package `0.1.28` for Mesa `27.0.0-devel`, targeting Redmi 11 Prime 4G (`rock`) and POCO M5 (`stone`). Local ZIP import remains available alongside the online catalog.
