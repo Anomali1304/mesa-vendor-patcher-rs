@@ -418,6 +418,27 @@ mod tests {
     }
 
     #[test]
+    fn creates_sparse_output_and_round_trips_raw_data() {
+        let directory = tempfile::tempdir().unwrap();
+        let raw_path = directory.path().join("raw.img");
+        let sparse_path = directory.path().join("sparse.img");
+        let expanded_path = directory.path().join("expanded.img");
+        let mut raw = vec![0u8; 4096 * 3 + 123];
+        raw[0..4].copy_from_slice(b"TEST");
+        raw[8192..8196].copy_from_slice(b"DATA");
+        std::fs::write(&raw_path, &raw).unwrap();
+
+        let sparse_size = create_sparse_image(&raw_path, &sparse_path).unwrap();
+        assert_eq!(inspect_image(&sparse_path).unwrap().kind, ImageKind::AndroidSparse);
+        assert!(sparse_size < raw.len() as u64 + 28 + 24);
+        expand_sparse_image(&sparse_path, &expanded_path).unwrap();
+
+        let mut expected = raw;
+        expected.resize(4096 * 4, 0);
+        assert_eq!(std::fs::read(expanded_path).unwrap(), expected);
+    }
+
+    #[test]
     fn rejects_truncated_and_unknown_sparse_chunks() {
         let raw = vec![0u8; 4096];
         let sparse = sparse_fixture(&raw);
