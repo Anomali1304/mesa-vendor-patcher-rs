@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "updated_at": "2026-12-24",
+  "stack": "Mesa Panfrost + PanVK",
+  "target_family": [
+    "MediaTek Mali"
+  ],
+  "packages": []
+}

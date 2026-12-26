@@ -1,0 +1,56 @@
+# Implementation status
+
+This document distinguishes implemented application/engine behavior from device integration that remains gated. Passing a host test does not establish that a physical device can safely boot or use the result.
+
+## Application and engine capabilities
+
+| Area | Current implementation status |
+|---|---|
+| Android application UI | Kotlin application with staged vendor-image workflow |
+| Image format | Raw EROFS is currently supported; other formats are rejected |
+| Image inspection | EROFS superblock and filesystem validation through Rust JNI |
+| Package import | Versioned `mesa-drivers-<Mesa-version>-android-universal.zip` and Actions artifact ZIP wrapper |
+| Archive safety | Path traversal, duplicate path, symlink, size, and entry-count checks |
+| Package validation | Package JSON, target, ABI, required-file, and manifest checks |
+| Integrity | SHA-256 verification for system properties and expected Mesa libraries |
+| ELF validation | ELF32/ELF64, machine, SONAME, DT_NEEDED, and RUNPATH checks |
+| Package persistence | Imported package persisted and re-verified between launches |
+| Image processing | Filesystem tree traversal, streamed file staging, xattr/hardlink handling, and image rebuild |
+| Property handling | Graphics-property parsing and vendor build.prop merge |
+| Profile overlay | Ownership, mode, timestamps, SELinux, and additional xattr handling |
+| Output verification | Reopen rebuilt EROFS and verify expected payload hashes/properties |
+| Export | SAF export after successful patch operation |
+| APK separation | Mesa libraries and system.prop are not bundled as APK payload assets |
+
+## Current image-format limitation
+
+The current implementation accepts raw EROFS images. EXT4, F2FS, Android sparse images, and other filesystem/container formats are not supported and are rejected. This is a current implementation limitation.
+
+## Device integration gates
+
+The device profile remains draft and `activation_allowed=false` until the exact target firmware has been audited. The following must be verified before activation:
+
+- Exact device and firmware identity.
+- Graphics loader registration and selection behavior.
+- Correct EGL/GLES/Vulkan destination paths.
+- Filesystem metadata and partition-specific constraints.
+- Ownership, file modes, timestamps, and SELinux labels.
+- Required vendor dependencies and linker namespace visibility.
+- Output image size and partition fit.
+- Controlled device patch, boot, graphics, and rollback tests.
+
+Importing a package must not activate a profile or bypass these gates.
+
+## CI validation versus device validation
+
+CI validates the Rust workspace, Android cross-compilation, APK packaging, payload separation, and APK signing steps configured in the workflow. It does not constitute a physical-device graphics test or a target-firmware patch-and-rollback test.
+
+The ephemeral APK signing key changes between workflow runs, so a later APK cannot update-install over an earlier APK signed by another run; uninstall the previous build first.
+
+## Remaining work
+
+- Verify target firmware identity and loader behavior for each intended device profile.
+- Confirm exact library placement and all runtime dependencies for the selected ROM.
+- Complete filesystem metadata, SELinux, and partition-size validation.
+- Perform controlled device patch, boot, EGL/GLES, Vulkan, stability, and rollback tests.
+- Add reproducible test reports before making compatibility or performance claims.

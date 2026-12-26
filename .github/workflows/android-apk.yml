@@ -1,0 +1,125 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mesa-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018"
+
+      - name: Configure Android Rust target
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-linux-android
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLCHAIN/aarch64-linux-android35-clang" >> "$GITHUB_ENV"
+
+      - name: Test Rust workspace
+        run: cargo test --workspace
+
+      - name: Cross-compile Rust JNI library
+        run: |
+          set -euo pipefail
+          cargo build --locked --target aarch64-linux-android --release -p mesa-android --lib
+          mkdir -p target/android-jni/arm64-v8a
+          cp target/aarch64-linux-android/release/libmesa_vendor_patcher.so target/android-jni/arm64-v8a/
+          test -s target/android-jni/arm64-v8a/libmesa_vendor_patcher.so
+
+      - name: Stage device profile into APK assets
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/assets/device_profiles
+          cp device_profiles/poco-m5.json android/app/src/main/assets/device_profiles/device-profile.json
+
+      - name: Restore Gradle cache (create once)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: mesa-gradle-cache-v1
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+          cache-disabled: true
+
+      - name: Package release APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          gradle --no-daemon :app:assembleRelease
+          APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$APK"
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libmesa_vendor_patcher.so"
+          unzip -l "$APK" | grep -q "assets/device_profiles/device-profile.json"
+          if unzip -l "$APK" | grep -Eq "assets/(payload/|lib/|lib64/)"; then
+            echo "Mesa libraries and system.prop must not be bundled in the APK." >&2
+            exit 1
+          fi
+
+      - name: Sign release APK with an ephemeral key
+        working-directory: android
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED="$RUNNER_TEMP/mesa-release-aligned.apk"
+          SIGNED="app/build/outputs/apk/release/app-release.apk"
+          KEYSTORE="$RUNNER_TEMP/mesa-release-signing.jks"
+          SIGNING_PASSWORD="$(openssl rand -hex 24)"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$ALIGNED"
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -storepass "$SIGNING_PASSWORD" \
+            -keypass "$SIGNING_PASSWORD" \
+            -alias mesa-release \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Mesa Vendor Patcher, OU=Android, O=Independent Build"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias mesa-release \
+            --ks-pass "pass:$SIGNING_PASSWORD" \
+            --key-pass "pass:$SIGNING_PASSWORD" \
+            --out "$SIGNED" "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$SIGNED"
+          test -s "$SIGNED"
+          rm -f "$KEYSTORE" "$ALIGNED"
+          echo "Signed APK: $SIGNED"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesa-vendor-patcher-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
