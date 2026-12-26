@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
     private var outputUri: Uri? = null
 
     private external fun nativeImportPatch(archivePath: String, outputDir: String, profilePath: String): String
-    private external fun nativePatchImage(inputPath: String, outputPath: String, payloadRoot: String, profilePath: String, targetFilesystem: String, compression: String, compressionLevel: Int, fixedTimestamp: String, progressListener: NativeProgressListener): String
+    private external fun nativePatchImage(inputPath: String, outputPath: String, payloadRoot: String, profilePath: String, targetFilesystem: String, outputFormat: String, compression: String, compressionLevel: Int, fixedTimestamp: String, progressListener: NativeProgressListener): String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -506,13 +506,13 @@ class MainActivity : ComponentActivity() {
         startActivityForResult(intent, REQUEST_PACKAGE)
     }
 
-    private fun chooseOutput(targetFilesystem: String) {
+    private fun chooseOutput(targetFilesystem: String, outputFormat: String) {
         if (!engineReady || busy) return
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             type = "application/octet-stream"
-            putExtra(Intent.EXTRA_TITLE, if (targetFilesystem == "ext4") "vendor_mesa_ext4.img" else "vendor_mesa_erofs.img")
+            putExtra(Intent.EXTRA_TITLE, "vendor_mesa_${targetFilesystem}_${outputFormat}.img")
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                 putExtra(
                     DocumentsContract.EXTRA_INITIAL_URI,
@@ -523,7 +523,7 @@ class MainActivity : ComponentActivity() {
         startActivityForResult(intent, REQUEST_OUTPUT)
     }
 
-    private fun createOutput(targetFilesystem: String, compression: String, compressionLevel: Int, fixedTimestamp: String) {
+    private fun createOutput(targetFilesystem: String, outputFormat: String, compression: String, compressionLevel: Int, fixedTimestamp: String) {
         if (!engineReady || busy) return
         val selectedSource = sourceUri ?: return
         val selectedPackage = packageUri ?: return
@@ -576,6 +576,7 @@ class MainActivity : ComponentActivity() {
                         packageRoot.absolutePath,
                         File(filesDir, "device-profile.json").absolutePath,
                         targetFilesystem,
+                        outputFormat,
                         compression,
                         compressionLevel,
                         fixedTimestamp,
@@ -768,8 +769,8 @@ private fun MesaPatcherScreen(
     engineReady: Boolean,
     onChooseSource: () -> Unit,
     onChoosePackage: () -> Unit,
-    onChooseOutput: (String) -> Unit,
-    onPatch: (String, String, Int, String) -> Unit,
+    onChooseOutput: (String, String) -> Unit,
+    onPatch: (String, String, String, Int, String) -> Unit,
     onBrowseRepository: () -> Unit
 ) {
     var advancedExpanded by remember { mutableStateOf(false) }
@@ -793,6 +794,8 @@ private fun MesaPatcherScreen(
         )
     }
     var targetFilesystem by remember { mutableStateOf("erofs") }
+    var outputFormat by remember { mutableStateOf("sparse") }
+    var outputFormatMenu by remember { mutableStateOf(false) }
     var targetMenu by remember { mutableStateOf(false) }
     var compression by remember { mutableStateOf("lz4hc") }
     var compressionMenu by remember { mutableStateOf(false) }
@@ -828,7 +831,7 @@ private fun MesaPatcherScreen(
                         enabled = engineReady && !locked,
                         buttonText = "Import"
                     )
-                    FilePickerRow("Output image", "", outputDisplayName, outputReady, { onChooseOutput(targetFilesystem) }, enabled = engineReady && !locked, buttonText = "Save as")
+                    FilePickerRow("Output image", "", outputDisplayName, outputReady, { onChooseOutput(targetFilesystem, outputFormat) }, enabled = engineReady && !locked, buttonText = "Save as")
                 }
             }
             TextButton(onClick = { advancedExpanded = !advancedExpanded }, enabled = !locked, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
@@ -960,7 +963,7 @@ private fun MesaPatcherScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                 Button(
-                    onClick = { onPatch(targetFilesystem, compression, if (compression == "lz4hc") level.toInt() else 0, "") },
+                    onClick = { onPatch(targetFilesystem, outputFormat, compression, if (compression == "lz4hc") level.toInt() else 0, "") },
                     enabled = engineReady && imageReady && packageReady && outputReady && !locked,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(16.dp)
