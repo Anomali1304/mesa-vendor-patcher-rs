@@ -63,17 +63,17 @@ For a complete build identity, use Mesa version + Panfrost version + PanVK versi
 
 ## Image compatibility
 
-The current implementation accepts **raw EROFS vendor images**. EXT4, F2FS, Android sparse containers, and other formats are not supported and are rejected. This is a current input-format limitation, not the product's purpose or identity.
+The engine recognizes **raw EROFS and raw EXT4 images**. EXT4 input is converted through a temporary EROFS bridge, and output can be rebuilt as EROFS or converted to a new EXT4 image. Android sparse containers, F2FS, and unknown formats are rejected. Generic EXT4 support does not certify a device profile for EXT4 firmware.
 
 ## Development without vendor.img
 
 A real target `vendor.img` is not required for generic Rust development or automated tests. The EROFS inspector and round-trip rebuild use generated filesystem fixtures, including checks for file contents, ownership, mode, timestamps, and SELinux xattrs.
 
-This does not certify POCO M5 firmware compatibility. The POCO M5 overlay stays locked until its exact vendor layout, graphics-loader integration, and required metadata can be validated against a real target firmware image. Synthetic tests are engine tests, not device-compatibility evidence.
+This does not certify POCO M5 firmware compatibility. The current development patch path can generate candidate output images before final profile approval; those images are not firmware-certified and must not be treated as safe to flash. Exact vendor layout, graphics-loader integration, and required metadata still need validation against the target firmware. Synthetic tests are engine tests, not device-compatibility evidence.
 
 ## Device compatibility and safety
 
-Device profiles describe firmware-specific integration requirements, including loader behavior, file destinations, ownership, modes, xattrs, SELinux labels, and partition constraints. A profile must be explicitly activated and verified before patching is permitted. Draft profiles remain blocked.
+Device profiles describe firmware-specific integration requirements, including loader behavior, file destinations, ownership, modes, xattrs, SELinux labels, and partition constraints. The POCO M5 profile remains draft and `activation_allowed=false`. The current development patch path bypasses final profile approval for candidate-image generation; release approval and device validation remain separate requirements.
 
 A profile is an integration safety contract, not a substitute for testing the exact target firmware. SoC or GPU identity alone does not establish compatibility.
 
