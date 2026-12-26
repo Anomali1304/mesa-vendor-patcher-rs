@@ -588,6 +588,7 @@ class MainActivity : ComponentActivity() {
                                     cleanMessage.contains("Reading filesystem tree") -> 38
                                     cleanMessage.contains("Overlaying verified Mesa") -> 50
                                     cleanMessage.contains("Rebuilding EROFS") -> 62
+                                     cleanMessage.contains("Encoding Android sparse output") -> 98
                                     cleanMessage.contains("Checking rebuilt filesystem") -> 72
                                     cleanMessage.contains("Verifying Mesa payload") -> 80
                                     cleanMessage.contains("Converting verified Mesa") -> 84
@@ -863,6 +864,28 @@ private fun MesaPatcherScreen(
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
+                            ExposedDropdownMenuBox(
+                                expanded = outputFormatMenu,
+                                onExpandedChange = { if (!locked) outputFormatMenu = it }
+                            ) {
+                                OutlinedTextField(
+                                    value = outputFormat.uppercase(),
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    enabled = !locked,
+                                    label = { Text("Output format") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = outputFormatMenu) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                    singleLine = true
+                                )
+                                ExposedDropdownMenu(
+                                    expanded = outputFormatMenu,
+                                    onDismissRequest = { outputFormatMenu = false }
+                                ) {
+                                    DropdownMenuItem(text = { Text("Sparse") }, onClick = { outputFormat = "sparse"; outputFormatMenu = false })
+                                    DropdownMenuItem(text = { Text("Raw") }, onClick = { outputFormat = "raw"; outputFormatMenu = false })
+                                }
+                            }
                             ExposedDropdownMenuBox(
                                 expanded = targetMenu,
                                 onExpandedChange = { if (!locked) targetMenu = it }
