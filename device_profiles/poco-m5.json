@@ -2,23 +2,14 @@
   "schema_version": 1,
   "profile_id": "poco-m5-mt6789",
   "status": "development",
-  "activation_allowed": true,
+  "activation_allowed": false,
   "target": {
     "device": "POCO M5",
-    "codenames": [
-      "stone",
-      "rock"
-    ],
+    "codenames": ["stone", "rock"],
     "soc": "MediaTek MT6789 / Helio G99",
     "gpu": "Arm Mali-G57 MC2",
-    "abis": [
-      "armeabi-v7a",
-      "arm64-v8a"
-    ],
-    "mesa_drivers": [
-      "Panfrost",
-      "PanVK"
-    ]
+    "abis": ["armeabi-v7a", "arm64-v8a"],
+    "mesa_drivers": ["Panfrost", "PanVK"]
   },
   "build_baseline": {
     "android_api": 36,
@@ -29,12 +20,8 @@
     "source_commit": "40d6c1577f24f86a6172ccce3df4679a912cbe09"
   },
   "image": {
-    "container_formats": [
-      "raw"
-    ],
-    "filesystems": [
-      "erofs"
-    ],
+    "container_formats": ["raw"],
+    "filesystems": ["erofs"],
     "verified_firmware": null,
     "verified_filesystem": null,
     "mount_point": "/vendor",
@@ -65,136 +52,24 @@
     "selinux_status": "user_device_tested_for_mesa_libraries",
     "owner_mode_status": "user_device_tested_for_mesa_libraries",
     "new_files": {
-      "lib64/egl/libEGL_mesa.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib64/egl/libGLESv1_CM_mesa.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib64/egl/libGLESv2_mesa.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib64/egl/libgallium_dri.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib64/hw/vulkan.panvk.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib/egl/libEGL_mesa.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib/egl/libGLESv1_CM_mesa.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib/egl/libGLESv2_mesa.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib/egl/libgallium_dri.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      },
-      "lib/hw/vulkan.panvk.so": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0644",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:same_process_hal_file:s0"
-      }
+      "lib64/egl/libEGL_mesa.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib64/egl/libGLESv1_CM_mesa.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib64/egl/libGLESv2_mesa.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib64/egl/libgallium_dri.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib64/hw/vulkan.panvk.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib/egl/libEGL_mesa.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib/egl/libGLESv1_CM_mesa.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib/egl/libGLESv2_mesa.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib/egl/libgallium_dri.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"},
+      "lib/hw/vulkan.panvk.so": {"uid": 0, "gid": 0, "mode": "0644", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:same_process_hal_file:s0"}
     },
     "new_directories": {
-      "lib": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0755",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:vendor_file:s0"
-      },
-      "lib/egl": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0755",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:vendor_file:s0"
-      },
-      "lib/hw": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0755",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:vendor_file:s0"
-      },
-      "lib64": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0755",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:vendor_file:s0"
-      },
-      "lib64/egl": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0755",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:vendor_file:s0"
-      },
-      "lib64/hw": {
-        "uid": 0,
-        "gid": 0,
-        "mode": "0755",
-        "mtime": 0,
-        "mtime_nsec": 0,
-        "selinux": "u:object_r:vendor_file:s0"
-      }
+      "lib": {"uid": 0, "gid": 0, "mode": "0755", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:vendor_file:s0"},
+      "lib/egl": {"uid": 0, "gid": 0, "mode": "0755", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:vendor_file:s0"},
+      "lib/hw": {"uid": 0, "gid": 0, "mode": "0755", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:vendor_file:s0"},
+      "lib64": {"uid": 0, "gid": 0, "mode": "0755", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:vendor_file:s0"},
+      "lib64/egl": {"uid": 0, "gid": 0, "mode": "0755", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:vendor_file:s0"},
+      "lib64/hw": {"uid": 0, "gid": 0, "mode": "0755", "mtime": 0, "mtime_nsec": 0, "selinux": "u:object_r:vendor_file:s0"}
     },
     "notes": [
       "User-confirmed POCO M5 device test: Mesa EGL/GLES, Gallium, and PanVK shared libraries worked with uid 0, gid 0, mode 0644, and SELinux label u:object_r:same_process_hal_file:s0.",
