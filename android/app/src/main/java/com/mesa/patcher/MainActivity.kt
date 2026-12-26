@@ -1516,9 +1516,6 @@ private fun MesaRepositoryScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Version ${item.version}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(item.description, style = MaterialTheme.typography.bodyMedium)
-                    if (item.changelog.isNotBlank()) { Text("Included", style = MaterialTheme.typography.titleSmall); Text(item.changelog, style = MaterialTheme.typography.bodySmall) }
-                    Text("Devices: ${item.targets.joinToString().ifBlank { "Not listed" }}", style = MaterialTheme.typography.bodySmall)
                     Text("ABI: ${item.abi.joinToString().ifBlank { "Not listed" }}", style = MaterialTheme.typography.bodySmall)
                     Text("Required patcher: ${item.minimumPatcherVersion.ifBlank { "Not listed" }}", style = MaterialTheme.typography.bodySmall)
                     Text("Maintainer: ${item.maintainer.ifBlank { "Not listed" }}", style = MaterialTheme.typography.bodySmall)
