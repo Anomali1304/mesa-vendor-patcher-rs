@@ -8,7 +8,7 @@ This document distinguishes implemented application/engine behavior from device 
 |---|---|
 | Android application UI | Kotlin application with staged vendor-image workflow |
 | Image format | Raw EROFS/EXT4 and Android sparse EROFS/EXT4 inputs; sparse expansion is validated in Rust |
-| Image inspection | EROFS superblock and filesystem validation through Rust JNI |
+| Image inspection | Raw filesystem signatures and sparse container/chunk validation through Rust JNI; full EROFS validation in the patch pipeline |
 | Package import | Versioned `mesa-drivers-<Mesa-version>-android-universal.zip` and Actions artifact ZIP wrapper |
 | Archive safety | Path traversal, duplicate path, symlink, size, and entry-count checks |
 | Package validation | Package JSON, target, ABI, required-file, and manifest checks |
