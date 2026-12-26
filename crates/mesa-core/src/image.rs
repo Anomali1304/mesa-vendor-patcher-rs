@@ -267,13 +267,13 @@ pub fn create_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) ->
         if !zero {
             for _ in 0..count {
                 block.fill(0);
-                let source_position = source.get_ref().stream_position()?;
+                let source_position = source.stream_position()?;
                 let actual = input_size.saturating_sub(source_position).min(BLOCK) as usize;
                 if actual > 0 { source.read_exact(&mut block[..actual])?; }
                 out.write_all(&block)?;
             }
         } else {
-            let source_position = source.get_ref().stream_position()?;
+            let source_position = source.stream_position()?;
             let skip = u64::from(count) * BLOCK;
             let actual_skip = input_size.saturating_sub(source_position).min(skip);
             source.seek(SeekFrom::Current(i64::try_from(actual_skip).map_err(|_| MesaError::Invalid("Sparse skip overflow.".into()))?))?;
