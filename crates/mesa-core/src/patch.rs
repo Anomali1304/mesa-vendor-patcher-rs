@@ -104,6 +104,26 @@ pub fn patch_vendor_image_with_target_options(
     }
 
     let input_kind = crate::inspect_image(input)?;
+    if input_kind.is_sparse {
+        validate_output_destination(input, output)?;
+        progress("  Expanding and validating Android sparse image");
+        let sparse_dir = TempDir::new()?;
+        let expanded_input = sparse_dir.path().join("vendor.raw.img");
+        crate::expand_sparse_image(input, &expanded_input)?;
+        let mut report = patch_vendor_image_with_target_options(
+            &expanded_input,
+            output,
+            payload_root,
+            profile_path,
+            compression_name,
+            compression_level,
+            fixed_timestamp,
+            target_filesystem,
+            progress,
+        )?;
+        report.input_bytes = input_kind.size_bytes;
+        return Ok(report);
+    }
     if input_kind.kind == crate::ImageKind::RawExt4 {
         let original_input_bytes = input_kind.size_bytes;
         let bridge_dir = TempDir::new()
