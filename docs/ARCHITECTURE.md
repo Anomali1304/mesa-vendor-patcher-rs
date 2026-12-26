@@ -8,7 +8,7 @@ Mesa is distributed separately as `mesa-drivers-<Mesa-version>-android-universal
 
 ## Image compatibility
 
-The engine recognizes raw and Android sparse EROFS/EXT4 images; Android sparse EROFS/EXT4 containers are automatically expanded; unknown formats are rejected. EXT4 input is converted into a temporary EROFS bridge for the common patch pipeline. Output can be rebuilt as EROFS or converted to a newly formatted EXT4 image. The selected source image is never modified. This generic format support does not establish that either filesystem is valid for a particular device firmware; the device profile and firmware evidence remain separate.
+The engine recognizes raw EROFS/EXT4 and Android sparse containers containing either filesystem. Sparse chunks and checksums are validated before the image is expanded into a temporary raw file; unknown formats are rejected. EXT4 input is converted into a temporary EROFS bridge for the common patch pipeline. Output can be rebuilt as EROFS or converted to a newly formatted EXT4 image. The selected source image is never modified. This generic format support does not establish that either filesystem is valid for a particular device firmware; the device profile and firmware evidence remain separate.
 
 ## Development without a target vendor image
 
@@ -42,7 +42,7 @@ The importer accepts the versioned `mesa-drivers-<Mesa-version>-android-universa
 ## Image patching pipeline
 
 1. Copy the selected source image into app-private temporary storage.
-2. Inspect the raw EROFS or EXT4 filesystem. EXT4 input is converted to a temporary EROFS image before the shared patch pipeline; sparse containers are rejected.
+2. Inspect the raw or Android sparse EROFS/EXT4 image. Sparse input is expanded to a temporary raw image; EXT4 input is then converted to a temporary EROFS image before the shared patch pipeline.
 3. Import a patch ZIP and verify package metadata, device target, ABI coverage, property hash, library hashes, and ELF metadata.
 4. Load the device profile and require its activation and firmware/metadata gates to pass.
 5. Read the EROFS tree, preserve source metadata, merge graphics properties, and overlay profile-approved files.
