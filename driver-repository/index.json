@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.0.5",
+  "catalog_version": "1.0.6",
   "updated_at": "2026-12-26",
   "stack": "Mesa Panfrost + PanVK",
   "target_family": [
@@ -18,8 +18,8 @@
         "arm64-v8a"
       ],
       "targets": [
-        "Redmi 11 Prime 4G",
-        "Xiaomi POCO M5"
+        "Redmi 11 Prime 4G (rock)",
+        "Xiaomi POCO M5 (stone)"
       ],
       "file_size_bytes": 21145892,
       "sha256": "9782794a86e50b3e09b9154181a14fdc1ff9f6e548a943aea9aa4f96389b3382",
