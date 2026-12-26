@@ -242,6 +242,9 @@ pub fn create_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) ->
             _ => runs.push((zero, 1)),
         }
     }
+    if runs.len() > MAX_CHUNKS as usize {
+        return Err(MesaError::Invalid("Sparse output requires too many chunks.".into()));
+    }
     let total_chunks = u32::try_from(runs.len())
         .map_err(|_| MesaError::Invalid("Too many Android sparse output chunks.".into()))?;
     out.write_all(&0xed26_ff3au32.to_le_bytes())?;
