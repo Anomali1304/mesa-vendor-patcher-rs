@@ -306,6 +306,41 @@ mod tests {
     }
 
     #[test]
+    fn expands_fill_and_dont_care_chunks() {
+        let sparse = tempfile::NamedTempFile::new().unwrap();
+        let mut file = sparse.reopen().unwrap();
+        let block_size = 512u32;
+        file.write_all(&SPARSE_MAGIC.to_le_bytes()).unwrap();
+        file.write_all(&1u16.to_le_bytes()).unwrap();
+        file.write_all(&0u16.to_le_bytes()).unwrap();
+        file.write_all(&28u16.to_le_bytes()).unwrap();
+        file.write_all(&12u16.to_le_bytes()).unwrap();
+        file.write_all(&block_size.to_le_bytes()).unwrap();
+        file.write_all(&3u32.to_le_bytes()).unwrap();
+        file.write_all(&2u32.to_le_bytes()).unwrap();
+        file.write_all(&0u32.to_le_bytes()).unwrap();
+        file.write_all(&CHUNK_FILL.to_le_bytes()).unwrap();
+        file.write_all(&0u16.to_le_bytes()).unwrap();
+        file.write_all(&1u32.to_le_bytes()).unwrap();
+        file.write_all(&16u32.to_le_bytes()).unwrap();
+        file.write_all(&[0x12, 0x34, 0x56, 0x78]).unwrap();
+        file.write_all(&CHUNK_DONT_CARE.to_le_bytes()).unwrap();
+        file.write_all(&0u16.to_le_bytes()).unwrap();
+        file.write_all(&2u32.to_le_bytes()).unwrap();
+        file.write_all(&12u32.to_le_bytes()).unwrap();
+
+        let directory = tempfile::tempdir().unwrap();
+        let output = directory.path().join("expanded.img");
+        expand_sparse_image(sparse.path(), &output).unwrap();
+        let actual = std::fs::read(output).unwrap();
+        let mut expected = vec![0u8; 3 * block_size as usize];
+        for (index, byte) in expected[..block_size as usize].iter_mut().enumerate() {
+            *byte = [0x12, 0x34, 0x56, 0x78][index % 4];
+        }
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
     fn rejects_truncated_and_unknown_sparse_chunks() {
         let raw = vec![0u8; 4096];
         let sparse = sparse_fixture(&raw);
