@@ -265,18 +265,18 @@ pub fn create_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) ->
         out.write_all(&count.to_le_bytes())?;
         out.write_all(&(u32::from(CHUNK_HEADER) + data_size).to_le_bytes())?;
         if !zero {
-            let mut bytes_left = u64::from(count) * BLOCK;
-            while bytes_left > 0 {
-                let take = bytes_left.min(block.len() as u64) as usize;
+            for _ in 0..count {
                 block.fill(0);
-                let read = source.read(&mut block[..take])?;
-                if read == 0 { return Err(MesaError::Invalid("Raw image changed while creating sparse output.".into())); }
-                out.write_all(&block[..read])?;
-                bytes_left -= read as u64;
+                let source_position = source.get_ref().stream_position()?;
+                let actual = input_size.saturating_sub(source_position).min(BLOCK) as usize;
+                if actual > 0 { source.read_exact(&mut block[..actual])?; }
+                out.write_all(&block)?;
             }
         } else {
+            let source_position = source.get_ref().stream_position()?;
             let skip = u64::from(count) * BLOCK;
-            source.seek(SeekFrom::Current(i64::try_from(skip).map_err(|_| MesaError::Invalid("Sparse skip overflow.".into()))?))?;
+            let actual_skip = input_size.saturating_sub(source_position).min(skip);
+            source.seek(SeekFrom::Current(i64::try_from(actual_skip).map_err(|_| MesaError::Invalid("Sparse skip overflow.".into()))?))?;
         }
         remaining_blocks -= u64::from(count);
     }
