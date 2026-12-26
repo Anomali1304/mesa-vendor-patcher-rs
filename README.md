@@ -73,7 +73,7 @@ This does not certify POCO M5 firmware compatibility. The current development pa
 
 ## Device compatibility and safety
 
-Device profiles describe firmware-specific integration requirements, including loader behavior, file destinations, ownership, modes, xattrs, SELinux labels, and partition constraints. The POCO M5 profile remains draft and `activation_allowed=false`. The current development patch path bypasses final profile approval for candidate-image generation; release approval and device validation remain separate requirements.
+Device profiles describe firmware-specific integration requirements, including loader behavior, file destinations, ownership, modes, xattrs, SELinux labels, and partition constraints. The POCO M5 device runtime is verified (`status: verified`) based on repeated on-device tests of Mesa EGL/GLES, Gallium, Panfrost, and PanVK. Vendor-image integration approval remains separate and `activation_allowed=false` until the exact firmware-specific safety gates are complete.
 
 A profile is an integration safety contract, not a substitute for testing the exact target firmware. SoC or GPU identity alone does not establish compatibility.
 
