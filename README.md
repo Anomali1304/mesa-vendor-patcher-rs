@@ -63,7 +63,7 @@ For a complete build identity, use Mesa version + Panfrost version + PanVK versi
 
 ## Image compatibility
 
-The engine recognizes **raw and Android sparse EROFS/EXT4 images**. EXT4 input is converted through a temporary EROFS bridge, and output can be rebuilt as EROFS or converted to a new EXT4 image. Android sparse containers containing EROFS or EXT4 are detected, validated, and expanded automatically (maximum expanded size: 16 GiB). Sparse support is for input images; exported output remains raw EROFS or EXT4. F2FS and unknown formats are rejected. Generic EXT4 support does not certify a device profile for EXT4 firmware.
+The engine recognizes **raw and Android sparse EROFS/EXT4 inputs**. EXT4 input is converted through a temporary EROFS bridge, and output can be built as EROFS or EXT4. Export supports both **Android sparse** (default) and **raw** containers, with filenames ending in `_sparse.img` or `_raw.img`. Sparse output uses Android sparse RAW and DONT_CARE chunks, preserving filesystem data while representing zero-filled blocks efficiently. Sparse input is validated and expanded automatically (maximum expanded size: 16 GiB). F2FS and unknown formats are rejected. Generic EXT4 support does not certify a device profile for EXT4 firmware.
 
 ## Development without vendor.img
 
