@@ -209,6 +209,82 @@ pub fn expand_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) ->
     Ok(expanded_size)
 }
 
+
+/// Wrap a raw filesystem image in an Android sparse container. Consecutive
+/// zero-filled blocks are represented as DONT_CARE chunks; other blocks are
+/// streamed as RAW chunks. The source is never modified.
+pub fn create_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) -> Result<u64, MesaError> {
+    use std::io::BufReader;
+    const BLOCK: u64 = 4096;
+    const FILE_HEADER: u16 = 28;
+    const CHUNK_HEADER: u16 = 12;
+    const RAW: u16 = 0xcac1;
+    const DONT_CARE: u16 = 0xcac3;
+
+    let input_path = input.as_ref();
+    let input_size = std::fs::metadata(input_path)?.len();
+    let blocks = input_size.checked_add(BLOCK - 1)
+        .ok_or_else(|| MesaError::Invalid("Sparse output size overflow.".into()))? / BLOCK;
+    if blocks == 0 || blocks > u64::from(u32::MAX) {
+        return Err(MesaError::Invalid("Sparse output block count is outside the Android sparse format range.".into()));
+    }
+    let mut source = BufReader::new(File::open(input_path)?);
+    let mut out = OpenOptions::new().write(true).create_new(true).open(output.as_ref())?;
+    let mut runs: Vec<(bool, u32)> = Vec::new();
+    let mut block = vec![0u8; BLOCK as usize];
+    for index in 0..blocks {
+        block.fill(0);
+        let remaining = input_size.saturating_sub(index * BLOCK).min(BLOCK) as usize;
+        if remaining > 0 { source.read_exact(&mut block[..remaining])?; }
+        let zero = block.iter().all(|byte| *byte == 0);
+        match runs.last_mut() {
+            Some((last_zero, count)) if *last_zero == zero && *count < u32::MAX => *count += 1,
+            _ => runs.push((zero, 1)),
+        }
+    }
+    let total_chunks = u32::try_from(runs.len())
+        .map_err(|_| MesaError::Invalid("Too many Android sparse output chunks.".into()))?;
+    out.write_all(&0xed26_ff3au32.to_le_bytes())?;
+    out.write_all(&1u16.to_le_bytes())?;
+    out.write_all(&0u16.to_le_bytes())?;
+    out.write_all(&FILE_HEADER.to_le_bytes())?;
+    out.write_all(&CHUNK_HEADER.to_le_bytes())?;
+    out.write_all(&(BLOCK as u32).to_le_bytes())?;
+    out.write_all(&(blocks as u32).to_le_bytes())?;
+    out.write_all(&total_chunks.to_le_bytes())?;
+    out.write_all(&0u32.to_le_bytes())?;
+
+    source = BufReader::new(File::open(input_path)?);
+    let mut remaining_blocks = blocks;
+    for (zero, count) in runs {
+        let kind = if zero { DONT_CARE } else { RAW };
+        let data_size = if zero { 0u32 } else { count.checked_mul(BLOCK as u32)
+            .ok_or_else(|| MesaError::Invalid("Sparse RAW chunk size overflow.".into()))? };
+        out.write_all(&kind.to_le_bytes())?;
+        out.write_all(&0u16.to_le_bytes())?;
+        out.write_all(&count.to_le_bytes())?;
+        out.write_all(&(u32::from(CHUNK_HEADER) + data_size).to_le_bytes())?;
+        if !zero {
+            let mut bytes_left = u64::from(count) * BLOCK;
+            while bytes_left > 0 {
+                let take = bytes_left.min(block.len() as u64) as usize;
+                block.fill(0);
+                let read = source.read(&mut block[..take])?;
+                if read == 0 { return Err(MesaError::Invalid("Raw image changed while creating sparse output.".into())); }
+                out.write_all(&block[..read])?;
+                bytes_left -= read as u64;
+            }
+        } else {
+            let skip = u64::from(count) * BLOCK;
+            source.seek(SeekFrom::Current(i64::try_from(skip).map_err(|_| MesaError::Invalid("Sparse skip overflow.".into()))?))?;
+        }
+        remaining_blocks -= u64::from(count);
+    }
+    if remaining_blocks != 0 { return Err(MesaError::Integrity("Sparse output chunk accounting failed.".into())); }
+    out.sync_all()?;
+    Ok(out.metadata()?.len())
+}
+
 /// Inspect raw images and identify Android sparse containers by their
 /// validated header. Chunk data, checksums, and the embedded filesystem are
 /// fully validated during the patch-time expansion.
