@@ -7,7 +7,7 @@ This document distinguishes implemented application/engine behavior from device 
 | Area | Current implementation status |
 |---|---|
 | Android application UI | Kotlin application with staged vendor-image workflow |
-| Image format | Raw EROFS/EXT4 and Android sparse EROFS/EXT4 inputs; sparse expansion is validated in Rust |
+| Image format | Raw and Android sparse EROFS/EXT4 inputs; raw or Android sparse output (sparse default), with sparse encoding/expansion validated in Rust |
 | Image inspection | Raw filesystem signatures and sparse container/chunk validation through Rust JNI; full EROFS validation in the patch pipeline |
 | Package import | Versioned `mesa-drivers-<Mesa-version>-android-universal.zip` and Actions artifact ZIP wrapper |
 | Archive safety | Path traversal, duplicate path, symlink, size, and entry-count checks |
@@ -24,7 +24,7 @@ This document distinguishes implemented application/engine behavior from device 
 
 ## Current image-format boundary
 
-The engine recognizes raw and Android sparse EROFS/EXT4 images. EXT4 input is converted to a temporary EROFS bridge before patching. Output can be EROFS or a newly rebuilt EXT4 image. Android sparse containers containing EROFS or EXT4 are detected, validated, and expanded automatically; F2FS and unknown formats are rejected. Generic EXT4 conversion support does not mean the POCO M5 device profile has been verified for EXT4 firmware.
+The engine recognizes raw and Android sparse EROFS/EXT4 inputs. EXT4 input is converted to a temporary EROFS bridge before patching. Output filesystem can be EROFS or EXT4, and the output container can be Android sparse (default) or raw. Sparse exports use RAW and DONT_CARE chunks; filenames carry `_sparse` or `_raw` before `.img`. Sparse inputs are expanded automatically after validation; F2FS and unknown formats are rejected. Generic EXT4 conversion support does not mean the POCO M5 device profile has been verified for EXT4 firmware.
 
 ## Device integration gates
 
