@@ -44,7 +44,7 @@ The importer accepts the versioned `mesa-drivers-<Mesa-version>-android-universa
 1. Copy the selected source image into app-private temporary storage.
 2. Inspect the raw or Android sparse EROFS/EXT4 image. Sparse input is expanded to a temporary raw image; EXT4 input is then converted to a temporary EROFS image before the shared patch pipeline.
 3. Import a patch ZIP and verify package metadata, device target, ABI coverage, property hash, library hashes, and ELF metadata.
-4. Load the device profile and require its activation and firmware/metadata gates to pass.
+4. Load the device profile and validate package/device targeting. The current development path bypasses final profile activation gates to create candidate images; these candidates are not firmware-approved.
 5. Read the EROFS tree, preserve source metadata, merge graphics properties, and overlay profile-approved files.
 6. Rebuild to a separate temporary EROFS image, reopen it, and verify the output. If EXT4 was selected as the output format, convert the verified tree to a new EXT4 image and validate it again.
 7. Export the completed image to a user-selected document URI.
