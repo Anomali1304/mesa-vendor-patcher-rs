@@ -129,7 +129,7 @@ pub fn patch_vendor_image_with_output_options(
         let sparse_dir = TempDir::new()?;
         let expanded_input = sparse_dir.path().join("vendor.raw.img");
         crate::expand_sparse_image(input, &expanded_input)?;
-        let mut report = patch_vendor_image_with_target_options(
+        let mut report = patch_vendor_image_with_output_options(
             &expanded_input,
             output,
             payload_root,
@@ -150,7 +150,7 @@ pub fn patch_vendor_image_with_output_options(
             .map_err(|e| MesaError::Io(e))?;
         let bridge_image = bridge_dir.path().join("source.erofs.img");
         crate::convert_ext4::convert_ext4_to_erofs(input, &bridge_image, |line| progress(line))?;
-        let mut report = patch_vendor_image_with_target_options(
+        let mut report = patch_vendor_image_with_output_options(
             &bridge_image,
             output,
             payload_root,
