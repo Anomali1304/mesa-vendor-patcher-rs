@@ -131,13 +131,9 @@ pub extern "system" fn Java_com_mesa_patcher_MainActivity_nativeVerifyImportedPa
 fn inspect_image_at(path: &str) -> Result<String, String> {
     let report = mesa_core::inspect_image(path).map_err(|error| error.to_string())?;
     let size_mib = report.size_bytes as f64 / (1024.0 * 1024.0);
-    if report.is_sparse {
-        let filesystem = match report.kind {
-            mesa_core::ImageKind::RawErofs => "EROFS",
-            mesa_core::ImageKind::RawExt4 => "EXT4",
-        };
+    if report.kind == mesa_core::ImageKind::AndroidSparse {
         return Ok(format!(
-            "Android sparse {filesystem} recognized · {:.2} MiB · expanded automatically during patching.",
+            "Android sparse image recognized · {:.2} MiB · filesystem detection and expansion will run during patching.",
             size_mib
         ));
     }
