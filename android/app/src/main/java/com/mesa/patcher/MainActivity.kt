@@ -194,6 +194,7 @@ class MainActivity : ComponentActivity() {
                         onChooseSource = ::chooseSource,
                         onChoosePackage = ::choosePatchPackage,
                         onChooseOutput = ::chooseOutput,
+                        onOutputSettingsChanged = ::resetOutputSelection,
                         onPatch = ::createOutput,
                         onBrowseRepository = { onlineRepositoryOpen = false; repositoryOpen = true }
                     )
@@ -506,6 +507,12 @@ class MainActivity : ComponentActivity() {
         startActivityForResult(intent, REQUEST_PACKAGE)
     }
 
+    private fun resetOutputSelection() {
+        outputUri = null
+        outputDisplayName = "Not selected"
+        updateStatus()
+    }
+
     private fun chooseOutput(targetFilesystem: String, outputFormat: String) {
         if (!engineReady || busy) return
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -589,6 +596,7 @@ class MainActivity : ComponentActivity() {
                                     cleanMessage.contains("Reading filesystem tree") -> 38
                                     cleanMessage.contains("Overlaying verified Mesa") -> 50
                                     cleanMessage.contains("Rebuilding EROFS") -> 62
+                                     cleanMessage.contains("Encoding Android sparse output") -> 98
                                      cleanMessage.contains("Encoding Android sparse output") -> 98
                                      cleanMessage.contains("Encoding Android sparse output") -> 98
                                     cleanMessage.contains("Checking rebuilt filesystem") -> 72
@@ -771,6 +779,7 @@ private fun MesaPatcherScreen(
     onChooseSource: () -> Unit,
     onChoosePackage: () -> Unit,
     onChooseOutput: (String, String) -> Unit,
+    onOutputSettingsChanged: () -> Unit,
     onPatch: (String, String, String, Int, String) -> Unit,
     onBrowseRepository: () -> Unit
 ) {
@@ -886,8 +895,8 @@ private fun MesaPatcherScreen(
                                     expanded = outputFormatMenu,
                                     onDismissRequest = { outputFormatMenu = false }
                                 ) {
-                                    DropdownMenuItem(text = { Text("Sparse") }, onClick = { outputFormat = "sparse"; outputFormatMenu = false })
-                                    DropdownMenuItem(text = { Text("Raw") }, onClick = { outputFormat = "raw"; outputFormatMenu = false })
+                                    DropdownMenuItem(text = { Text("Sparse") }, onClick = { if (outputFormat != "sparse") onOutputSettingsChanged(); outputFormat = "sparse"; outputFormatMenu = false })
+                                    DropdownMenuItem(text = { Text("Raw") }, onClick = { if (outputFormat != "raw") onOutputSettingsChanged(); outputFormat = "raw"; outputFormatMenu = false })
                                 }
                             }
                             ExposedDropdownMenuBox(
