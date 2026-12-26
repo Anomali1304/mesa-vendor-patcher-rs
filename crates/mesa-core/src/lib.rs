@@ -16,7 +16,7 @@ mod profile;
 mod patch;
 mod package;
 
-pub use image::{inspect_image, ImageKind, ImageReport};
+pub use image::{expand_sparse_image, inspect_image, ImageKind, ImageReport};
 pub use erofs::{inspect_erofs, ErofsReport};
 pub use elf::{inspect_elf, ElfInfo};
 pub use manifest::{verify_payload_tree, PayloadEntry, PayloadManifest, PayloadReport};
