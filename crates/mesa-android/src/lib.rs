@@ -40,6 +40,7 @@ pub extern "system" fn Java_com_mesa_patcher_MainActivity_nativePatchImage(
     package_root: JString,
     profile_path: JString,
     target_filesystem: JString,
+    output_format: JString,
     compression: JString,
     compression_level: jni::sys::jint,
     fixed_timestamp: JString,
@@ -51,6 +52,8 @@ pub extern "system" fn Java_com_mesa_patcher_MainActivity_nativePatchImage(
         let payload: String = env.get_string(&package_root).map_err(|error| format!("JNI patch package path error: {error}"))?.into();
         let profile: String = env.get_string(&profile_path).map_err(|error| format!("JNI profile path error: {error}"))?.into();
         let target_filesystem: String = env.get_string(&target_filesystem).map_err(|error| format!("JNI output filesystem error: {error}"))?.into();
+        let output_format: String = env.get_string(&output_format).map_err(|error| format!("JNI output format error: {error}"))?.into();
+        if output_format != "raw" && output_format != "sparse" { return Err("Unsupported output format.".to_owned()); }
         let compression_name: String = env.get_string(&compression).map_err(|error| format!("JNI compression error: {error}"))?.into();
         if compression_name != "lz4hc" && compression_name != "lz4" && compression_name != "none" {
             return Err("Unsupported EROFS compression method.".to_owned());
@@ -80,7 +83,7 @@ pub extern "system" fn Java_com_mesa_patcher_MainActivity_nativePatchImage(
                 );
             }
         };
-        let report = mesa_core::patch_vendor_image_with_target_options(&input, &output, &payload, &profile, &compression_name, compression_level, fixed_timestamp, &target_filesystem, &mut emit)
+        let report = mesa_core::patch_vendor_image_with_output_options(&input, &output, &payload, &profile, &compression_name, compression_level, fixed_timestamp, &target_filesystem, &output_format, &mut emit)
             .map_err(|error| error.to_string())?;
         Ok::<String, String>(format!("Patched successfully · {} Mesa files · {} bytes written · EGL {} / Vulkan {}", report.overlaid_files, report.output_bytes, report.properties.egl, report.properties.vulkan))
     })).unwrap_or_else(|_| Err("Rust patch engine panicked; no output was exported.".to_owned()));
