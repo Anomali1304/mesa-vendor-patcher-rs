@@ -4,6 +4,18 @@ A standalone Android application for applying imported Mesa Panfrost / PanVK dri
 
 The Android application layer is Kotlin; image processing, package validation, and patch operations are implemented in Rust. Mesa libraries and graphics properties are supplied separately by the user and are not bundled into the APK.
 
+## Documentation
+
+Start with the guides below. The [documentation index](docs/README.md) contains short descriptions and direct links to every guide.
+
+- [Architecture](docs/ARCHITECTURE.md) — application structure and component responsibilities.
+- [Build guide](docs/BUILD.md) — build requirements and APK workflow.
+- [Device compatibility](docs/DEVICE.md) — POCO M5 runtime verification and firmware-specific integration status.
+- [Implementation notes](docs/IMPLEMENTATION.md) — implementation details and current capabilities.
+- [Supported platforms](docs/PLATFORMS.md) — platform and image-format support.
+- [Safety](docs/SAFETY.md) — image handling, validation, and flashing precautions.
+- [Online Driver Repository](docs/driver-repository.md) — catalog manifest and package publication.
+
 ## What it does
 
 1. Select a vendor image through Android's Storage Access Framework.
