@@ -14,7 +14,7 @@ The current implementation recognizes raw and Android sparse EROFS/EXT4 images. 
 - Copies the selected source into app-private temporary storage.
 - Inspects and patches raw or Android sparse EROFS/EXT4 images using `mesa-core`; EXT4 input uses an internal EROFS bridge.
 - Imports Mesa packages separately from user-selected ZIP files.
-- Applies the device profile's firmware integration gates.
+- Checks package/device profile data; final profile activation is bypassed by the current development patch path, so generated images remain unapproved candidates.
 - Rebuilds and verifies a separate output image.
 - Never modifies the selected source image and never flashes partitions.
 
