@@ -238,7 +238,7 @@ pub fn create_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) ->
         if remaining > 0 { source.read_exact(&mut block[..remaining])?; }
         let zero = block.iter().all(|byte| *byte == 0);
         match runs.last_mut() {
-            Some((last_zero, count)) if *last_zero == zero && *count < if zero { u32::MAX } else { u32::MAX / BLOCK as u32 } => *count += 1,
+            Some((last_zero, count)) if *last_zero == zero && *count < (if zero { u32::MAX } else { u32::MAX / BLOCK as u32 }) => *count += 1,
             _ => runs.push((zero, 1)),
         }
     }
