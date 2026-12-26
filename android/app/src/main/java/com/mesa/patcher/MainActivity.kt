@@ -597,8 +597,6 @@ class MainActivity : ComponentActivity() {
                                     cleanMessage.contains("Overlaying verified Mesa") -> 50
                                     cleanMessage.contains("Rebuilding EROFS") -> 62
                                      cleanMessage.contains("Encoding Android sparse output") -> 98
-                                     cleanMessage.contains("Encoding Android sparse output") -> 98
-                                     cleanMessage.contains("Encoding Android sparse output") -> 98
                                     cleanMessage.contains("Checking rebuilt filesystem") -> 72
                                     cleanMessage.contains("Verifying Mesa payload") -> 80
                                     cleanMessage.contains("Converting verified Mesa") -> 84
