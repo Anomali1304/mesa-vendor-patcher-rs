@@ -6,20 +6,13 @@ This repository ships one product: the Mesa Vendor Patcher Android APK. The Andr
 
 ## Current image compatibility
 
-The current implementation accepts raw EROFS images and validates the filesystem before allowing the patch workflow to continue. The following formats are currently unsupported and rejected:
-
-- EXT4 images.
-- F2FS images.
-- Android sparse image containers.
-- Other filesystem formats or image wrappers.
-
-There is no sparse conversion, alternate filesystem backend, or fallback patcher.
+The current implementation recognizes raw EROFS and raw EXT4 images. EXT4 input is converted to a temporary EROFS bridge for the common patch pipeline; output can be rebuilt as EROFS or converted to a new EXT4 image. Android sparse containers, F2FS, and unknown formats are rejected. Generic EXT4 conversion does not certify a device profile for EXT4 firmware.
 
 ## Android workflow
 
 - Uses Android's Storage Access Framework to select a vendor image and export the result.
 - Copies the selected source into app-private temporary storage.
-- Inspects and patches supported vendor images using `mesa-core`.
+- Inspects and patches raw EROFS or raw EXT4 images using `mesa-core`; EXT4 input uses an internal EROFS bridge.
 - Imports Mesa packages separately from user-selected ZIP files.
 - Applies the device profile's firmware integration gates.
 - Rebuilds and verifies a separate output image.
@@ -35,4 +28,4 @@ GitHub Actions runs workspace tests, cross-compiles the Android JNI library for 
 
 ## Current limitations
 
-The device profile remains draft until exact firmware destinations, loader behavior, linker namespaces, ownership/modes, xattrs, SELinux labels, and partition size are verified. Synthetic EROFS fixtures do not replace testing against a real target vendor image or a controlled device boot/rollback test.
+The device profile remains draft. The development patch path currently allows candidate output generation without final profile approval; candidate images are not firmware-certified. Exact firmware destinations, loader behavior, linker namespaces, ownership/modes, xattrs, SELinux labels, and partition size still require verification. Synthetic fixtures do not replace testing against a real target vendor image or a controlled device boot/rollback test.
