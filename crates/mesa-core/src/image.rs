@@ -18,14 +18,14 @@ const IO_BUFFER: usize = 64 * 1024;
 pub enum ImageKind {
     RawErofs,
     RawExt4,
+    AndroidSparse,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageReport {
     pub kind: ImageKind,
-    /// Size of the selected file on disk (compressed size for sparse input).
+    /// Size of the selected file on disk.
     pub size_bytes: u64,
-    pub is_sparse: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -204,8 +204,9 @@ pub fn expand_sparse_image(input: impl AsRef<Path>, output: impl AsRef<Path>) ->
     Ok(expanded_size)
 }
 
-/// Inspect raw images and Android sparse containers. Sparse data is expanded
-/// only into an automatically removed temporary file for format recognition.
+/// Inspect raw images and identify Android sparse containers by their
+/// validated header. Chunk data, checksums, and the embedded filesystem are
+/// fully validated during the patch-time expansion.
 pub fn inspect_image(path: impl AsRef<Path>) -> Result<ImageReport, MesaError> {
     let path = path.as_ref();
     let size = std::fs::metadata(path)?.len();
@@ -213,14 +214,11 @@ pub fn inspect_image(path: impl AsRef<Path>) -> Result<ImageReport, MesaError> {
     let mut magic = [0u8; 4];
     file.read_exact(&mut magic)?;
     if u32::from_le_bytes(magic) == SPARSE_MAGIC {
-        let temporary = tempfile::TempDir::new()?;
-        let expanded = temporary.path().join("expanded.img");
-        expand_sparse_image(path, &expanded)?;
-        let kind = inspect_raw(&expanded)?;
-        return Ok(ImageReport { kind, size_bytes: size, is_sparse: true });
+        sparse_header(&mut file)?;
+        return Ok(ImageReport { kind: ImageKind::AndroidSparse, size_bytes: size });
     }
     let kind = inspect_raw(path)?;
-    Ok(ImageReport { kind, size_bytes: size, is_sparse: false })
+    Ok(ImageReport { kind, size_bytes: size })
 }
 
 fn inspect_raw(path: &Path) -> Result<ImageKind, MesaError> {
@@ -287,8 +285,7 @@ mod tests {
         raw[1024..1028].copy_from_slice(&[0xe2, 0xe1, 0xf5, 0xe0]);
         let sparse = sparse_fixture(&raw);
         let report = inspect_image(sparse.path()).unwrap();
-        assert_eq!(report.kind, ImageKind::RawErofs);
-        assert!(report.is_sparse);
+        assert_eq!(report.kind, ImageKind::AndroidSparse);
         let directory = tempfile::tempdir().unwrap();
         let output = directory.path().join("expanded.img");
         expand_sparse_image(sparse.path(), &output).unwrap();
@@ -301,8 +298,7 @@ mod tests {
         raw[1024 + 0x38..1024 + 0x3a].copy_from_slice(&[0x53, 0xef]);
         let sparse = sparse_fixture(&raw);
         let report = inspect_image(sparse.path()).unwrap();
-        assert_eq!(report.kind, ImageKind::RawExt4);
-        assert!(report.is_sparse);
+        assert_eq!(report.kind, ImageKind::AndroidSparse);
     }
 
     #[test]
