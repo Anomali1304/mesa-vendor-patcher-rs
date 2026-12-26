@@ -24,7 +24,7 @@ This document distinguishes implemented application/engine behavior from device 
 
 ## Current image-format boundary
 
-The engine recognizes raw EROFS and raw EXT4 images. EXT4 input is converted to a temporary EROFS bridge before patching. Output can be EROFS or a newly rebuilt EXT4 image. Android sparse containers, F2FS, and unknown formats are rejected. Generic EXT4 conversion support does not mean the POCO M5 device profile has been verified for EXT4 firmware.
+The engine recognizes raw and Android sparse EROFS/EXT4 images. EXT4 input is converted to a temporary EROFS bridge before patching. Output can be EROFS or a newly rebuilt EXT4 image. Android sparse containers containing EROFS or EXT4 are detected, validated, and expanded automatically; F2FS and unknown formats are rejected. Generic EXT4 conversion support does not mean the POCO M5 device profile has been verified for EXT4 firmware.
 
 ## Device integration gates
 
