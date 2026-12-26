@@ -6,13 +6,13 @@ This repository ships one product: the Mesa Vendor Patcher Android APK. The Andr
 
 ## Current image compatibility
 
-The current implementation recognizes raw EROFS and raw EXT4 images. EXT4 input is converted to a temporary EROFS bridge for the common patch pipeline; output can be rebuilt as EROFS or converted to a new EXT4 image. Android sparse containers, F2FS, and unknown formats are rejected. Generic EXT4 conversion does not certify a device profile for EXT4 firmware.
+The current implementation recognizes raw and Android sparse EROFS/EXT4 images. EXT4 input is converted to a temporary EROFS bridge for the common patch pipeline; output can be rebuilt as EROFS or converted to a new EXT4 image. Android sparse containers containing EROFS or EXT4 are detected, validated, and expanded automatically; F2FS and unknown formats are rejected. Generic EXT4 conversion does not certify a device profile for EXT4 firmware.
 
 ## Android workflow
 
 - Uses Android's Storage Access Framework to select a vendor image and export the result.
 - Copies the selected source into app-private temporary storage.
-- Inspects and patches raw EROFS or raw EXT4 images using `mesa-core`; EXT4 input uses an internal EROFS bridge.
+- Inspects and patches raw or Android sparse EROFS/EXT4 images using `mesa-core`; EXT4 input uses an internal EROFS bridge.
 - Imports Mesa packages separately from user-selected ZIP files.
 - Applies the device profile's firmware integration gates.
 - Rebuilds and verifies a separate output image.
