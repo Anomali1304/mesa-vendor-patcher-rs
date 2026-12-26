@@ -8,7 +8,7 @@ Mesa is distributed separately as `mesa-drivers-<Mesa-version>-android-universal
 
 ## Image compatibility
 
-The current implementation accepts raw EROFS images. The inspector validates the EROFS superblock and filesystem before processing. EXT4, F2FS, Android sparse containers, and other formats are currently unsupported and rejected. This describes the present input-format boundary; the application's purpose is vendor-image patching.
+The engine recognizes raw EROFS and raw EXT4 images; Android sparse containers and unknown formats are rejected. EXT4 input is converted into a temporary EROFS bridge for the common patch pipeline. Output can be rebuilt as EROFS or converted to a newly formatted EXT4 image. The selected source image is never modified. This generic format support does not establish that either filesystem is valid for a particular device firmware; the device profile and firmware evidence remain separate.
 
 ## Development without a target vendor image
 
@@ -42,11 +42,11 @@ The importer accepts the versioned `mesa-drivers-<Mesa-version>-android-universa
 ## Image patching pipeline
 
 1. Copy the selected source image into app-private temporary storage.
-2. Reject the input unless it is a raw EROFS image and its superblock/filesystem structure validates.
+2. Inspect the raw EROFS or EXT4 filesystem. EXT4 input is converted to a temporary EROFS image before the shared patch pipeline; sparse containers are rejected.
 3. Import a patch ZIP and verify package metadata, device target, ABI coverage, property hash, library hashes, and ELF metadata.
 4. Load the device profile and require its activation and firmware/metadata gates to pass.
 5. Read the EROFS tree, preserve source metadata, merge graphics properties, and overlay profile-approved files.
-6. Rebuild to a separate temporary EROFS image, reopen it, and verify the output.
+6. Rebuild to a separate temporary EROFS image, reopen it, and verify the output. If EXT4 was selected as the output format, convert the verified tree to a new EXT4 image and validate it again.
 7. Export the completed image to a user-selected document URI.
 
 The source image and device partitions are never modified. No partition flashing is implemented.
