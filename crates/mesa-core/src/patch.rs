@@ -82,10 +82,29 @@ pub fn patch_vendor_image_with_target_options(
     compression_level: u8,
     fixed_timestamp: Option<u64>,
     target_filesystem: &str,
+    progress: impl FnMut(&str),
+) -> Result<PatchReport, MesaError> {
+    patch_vendor_image_with_output_options(input, output, payload_root, profile_path, compression_name, compression_level, fixed_timestamp, target_filesystem, "raw", progress)
+}
+
+/// Patch a vendor image and select both its filesystem and container format.
+pub fn patch_vendor_image_with_output_options(
+    input: impl AsRef<Path>,
+    output: impl AsRef<Path>,
+    payload_root: impl AsRef<Path>,
+    profile_path: impl AsRef<Path>,
+    compression_name: &str,
+    compression_level: u8,
+    fixed_timestamp: Option<u64>,
+    target_filesystem: &str,
+    output_format: &str,
     mut progress: impl FnMut(&str),
 ) -> Result<PatchReport, MesaError> {
     if !matches!(target_filesystem, "erofs" | "ext4") {
         return Err(MesaError::Invalid("Unsupported output filesystem. Choose EROFS or EXT4.".into()));
+    }
+    if !matches!(output_format, "raw" | "sparse") {
+        return Err(MesaError::Invalid("Unsupported output format. Choose raw or sparse.".into()));
     }
     if !matches!(compression_name, "none" | "lz4" | "lz4hc") {
         return Err(MesaError::Invalid("Unsupported EROFS compressor. Choose none, lz4, or lz4hc.".into()));
@@ -119,6 +138,7 @@ pub fn patch_vendor_image_with_target_options(
             compression_level,
             fixed_timestamp,
             target_filesystem,
+            output_format,
             progress,
         )?;
         report.input_bytes = input_kind.size_bytes;
@@ -139,6 +159,7 @@ pub fn patch_vendor_image_with_target_options(
             compression_level,
             fixed_timestamp,
             target_filesystem,
+            output_format,
             progress,
         )?;
         report.input_bytes = original_input_bytes;
@@ -315,6 +336,18 @@ pub fn patch_vendor_image_with_target_options(
         fs::metadata(output)?.len()
     } else {
         fs::metadata(output)?.len()
+    };
+
+    let output_bytes = if output_format == "sparse" {
+        progress("  Encoding Android sparse output");
+        let parent = output.parent().filter(|path| !path.as_os_str().is_empty()).unwrap_or(Path::new("."));
+        let sparse_dir = TempDir::new_in(parent)?;
+        let sparse_path = sparse_dir.path().join("vendor.sparse.img");
+        let sparse_bytes = crate::create_sparse_image(output, &sparse_path)?;
+        fs::rename(&sparse_path, output)?;
+        sparse_bytes
+    } else {
+        output_bytes
     };
 
     Ok(PatchReport {
