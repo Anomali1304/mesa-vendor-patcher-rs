@@ -7,7 +7,7 @@ This document distinguishes implemented application/engine behavior from device 
 | Area | Current implementation status |
 |---|---|
 | Android application UI | Kotlin application with staged vendor-image workflow |
-| Image format | Raw EROFS is currently supported; other formats are rejected |
+| Image format | Raw EROFS and raw EXT4 inputs; Android sparse and unknown formats are rejected |
 | Image inspection | EROFS superblock and filesystem validation through Rust JNI |
 | Package import | Versioned `mesa-drivers-<Mesa-version>-android-universal.zip` and Actions artifact ZIP wrapper |
 | Archive safety | Path traversal, duplicate path, symlink, size, and entry-count checks |
@@ -22,13 +22,13 @@ This document distinguishes implemented application/engine behavior from device 
 | Export | SAF export after successful patch operation |
 | APK separation | Mesa libraries and system.prop are not bundled as APK payload assets |
 
-## Current image-format limitation
+## Current image-format boundary
 
-The current implementation accepts raw EROFS images. EXT4, F2FS, Android sparse images, and other filesystem/container formats are not supported and are rejected. This is a current implementation limitation.
+The engine recognizes raw EROFS and raw EXT4 images. EXT4 input is converted to a temporary EROFS bridge before patching. Output can be EROFS or a newly rebuilt EXT4 image. Android sparse containers, F2FS, and unknown formats are rejected. Generic EXT4 conversion support does not mean the POCO M5 device profile has been verified for EXT4 firmware.
 
 ## Device integration gates
 
-The device profile remains draft and `activation_allowed=false` until the exact target firmware has been audited. The following must be verified before activation:
+The device profile remains draft and `activation_allowed=false`. The development patch path currently permits creation of candidate output images without final profile approval; such output is not firmware-certified and must not be treated as safe to flash. The following must be verified before release approval:
 
 - Exact device and firmware identity.
 - Graphics loader registration and selection behavior.
